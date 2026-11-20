@@ -1,0 +1,126 @@
+import { useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { T } from "@/theme";
+import AdminPanel from "@/pages/AdminPanel";
+import ProfilChasseur from "@/pages/ProfilChasseur";
+
+const ADMIN_ID = import.meta.env.VITE_ADMIN_ID;
+
+/* ── Section réglages générique ──────────────────────────────────── */
+function Section({ title, children }) {
+  return (
+    <div style={{ marginBottom: 24 }}>
+      <div style={{
+        fontSize: 11, fontWeight: 700, color: T.muted, letterSpacing: 1,
+        textTransform: "uppercase", padding: "0 16px", marginBottom: 6,
+      }}>{title}</div>
+      <div style={{ background: T.card, borderTop: `1px solid ${T.border}`, borderBottom: `1px solid ${T.border}` }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function Row({ icon, label, value, onPress, danger }) {
+  return (
+    <button onClick={onPress} style={{
+      width: "100%", display: "flex", alignItems: "center", gap: 12,
+      padding: "13px 16px", background: "none", border: "none", cursor: onPress ? "pointer" : "default",
+      borderBottom: `1px solid ${T.border}`,
+      textAlign: "left",
+    }}>
+      {icon && <i className={`ti ${icon}`} style={{ fontSize: 18, color: danger ? "#e74c3c" : T.sub, flexShrink: 0 }}/>}
+      <span style={{ flex: 1, fontSize: 14, color: danger ? "#e74c3c" : T.text }}>{label}</span>
+      {value && <span style={{ fontSize: 13, color: T.muted }}>{value}</span>}
+      {onPress && <i className="ti ti-chevron-right" style={{ fontSize: 14, color: T.muted }}/>}
+    </button>
+  );
+}
+
+/* ── Page Réglages ───────────────────────────────────────────────── */
+export default function Reglages({ onBack }) {
+  const { user, signOut } = useAuth();
+  const isAdmin = ADMIN_ID && user?.id === ADMIN_ID;
+  const [showAdmin, setShowAdmin]   = useState(false);
+  const [showProfil, setShowProfil] = useState(false);
+
+  if (showProfil) {
+    return (
+      <div style={{ fontFamily: '"Outfit", system-ui, sans-serif', paddingBottom: 80, position: "fixed", inset: 0, zIndex: 200, background: T.bg, overflowY: "auto" }}>
+        <div style={{
+          background: T.nav, padding: "14px 16px", borderBottom: `1px solid ${T.border}`,
+          display: "flex", alignItems: "center", gap: 12,
+          position: "sticky", top: 0, zIndex: 50,
+        }}>
+          <button onClick={() => setShowProfil(false)} style={{
+            background: "none", border: "none", color: T.text, cursor: "pointer", padding: 0, fontSize: 20,
+          }}>
+            <i className="ti ti-chevron-left"/>
+          </button>
+          <span style={{ fontSize: 16, fontWeight: 700, color: T.text }}>Mon profil</span>
+        </div>
+        <ProfilChasseur/>
+      </div>
+    );
+  }
+
+  if (showAdmin) {
+    return (
+      <div style={{ fontFamily: '"Outfit", system-ui, sans-serif', paddingBottom: 80, position: "fixed", inset: 0, zIndex: 200, background: T.bg, overflowY: "auto" }}>
+        {/* Back header */}
+        <div style={{
+          background: T.nav, padding: "14px 16px", borderBottom: `1px solid ${T.border}`,
+          display: "flex", alignItems: "center", gap: 12,
+          position: "sticky", top: 0, zIndex: 50,
+        }}>
+          <button onClick={() => setShowAdmin(false)} style={{
+            background: "none", border: "none", color: T.text, cursor: "pointer", padding: 0, fontSize: 20,
+          }}>
+            <i className="ti ti-chevron-left"/>
+          </button>
+          <span style={{ fontSize: 16, fontWeight: 700, color: T.text }}>Modération</span>
+        </div>
+        <AdminPanel embedded/>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ fontFamily: '"Outfit", system-ui, sans-serif', paddingBottom: 80, position: "fixed", inset: 0, zIndex: 200, background: T.bg, overflowY: "auto" }}>
+      {/* Header */}
+      <div style={{
+        background: T.nav, padding: "14px 16px", borderBottom: `1px solid ${T.border}`,
+        position: "sticky", top: 0, zIndex: 50, display: "flex", alignItems: "center", gap: 12,
+      }}>
+        {onBack && (
+          <button onClick={onBack} style={{ background: "none", border: "none", color: T.text, cursor: "pointer", padding: 0, fontSize: 20 }}>
+            <i className="ti ti-chevron-left"/>
+          </button>
+        )}
+        <div style={{ fontSize: 17, fontWeight: 800, color: T.text }}>Réglages</div>
+      </div>
+
+      <div style={{ paddingTop: 20 }}>
+
+        <Section title="Compte">
+          <Row icon="ti-user-circle" label="Mon profil" onPress={() => setShowProfil(true)}/>
+          <Row icon="ti-mail" label="Email" value={user?.email}/>
+          <Row icon="ti-logout" label="Se déconnecter" onPress={signOut} danger/>
+        </Section>
+
+        <Section title="Application">
+          <Row icon="ti-file-text" label="Mentions légales" onPress={() => {}}/>
+          <Row icon="ti-shield-check" label="Politique de confidentialité" onPress={() => {}}/>
+          <Row icon="ti-info-circle" label="Version" value="1.0.0"/>
+        </Section>
+
+        {isAdmin && (
+          <Section title="Administration">
+            <Row icon="ti-shield" label="Panel modération" onPress={() => setShowAdmin(true)}/>
+          </Section>
+        )}
+
+      </div>
+    </div>
+  );
+}
