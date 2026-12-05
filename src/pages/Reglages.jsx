@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/lib/supabase";
 import { T } from "@/theme";
 import AdminPanel from "@/pages/AdminPanel";
 import ProfilChasseur from "@/pages/ProfilChasseur";
@@ -49,6 +50,54 @@ function FullScreen({ children }) {
   );
 }
 
+function DeleteAccountModal({ onCancel, onConfirm, loading }) {
+  return (
+    <div style={{
+      position: "fixed", inset: 0, zIndex: 999,
+      background: "rgba(0,0,0,0.6)",
+      display: "flex", alignItems: "center", justifyContent: "center",
+      padding: 24,
+    }}>
+      <div style={{
+        background: T.card, borderRadius: 16, padding: 24,
+        maxWidth: 360, width: "100%",
+        border: `1px solid ${T.border}`,
+      }}>
+        <div style={{ fontSize: 18, fontWeight: 800, color: T.text, marginBottom: 10 }}>
+          Supprimer mon compte
+        </div>
+        <div style={{ fontSize: 14, color: T.sub, lineHeight: 1.5, marginBottom: 24 }}>
+          Cette action est <strong style={{ color: "#e74c3c" }}>irréversible</strong>. Toutes tes données (profil, spots, signalements, messages…) seront définitivement supprimées.
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <button
+            onClick={onConfirm}
+            disabled={loading}
+            style={{
+              background: "#e74c3c", color: "#fff", border: "none",
+              borderRadius: 10, padding: "13px 0", fontSize: 14, fontWeight: 700,
+              cursor: loading ? "not-allowed" : "pointer", opacity: loading ? 0.7 : 1,
+            }}
+          >
+            {loading ? "Suppression…" : "Oui, supprimer définitivement"}
+          </button>
+          <button
+            onClick={onCancel}
+            disabled={loading}
+            style={{
+              background: T.surface, color: T.text, border: `1px solid ${T.border}`,
+              borderRadius: 10, padding: "13px 0", fontSize: 14, fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
+            Annuler
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Reglages({ onBack }) {
   const { user, signOut } = useAuth();
   const isAdmin = ADMIN_ID && user?.id === ADMIN_ID;
@@ -56,6 +105,21 @@ export default function Reglages({ onBack }) {
   const [showProfil,   setShowProfil]   = useState(false);
   const [showMentions, setShowMentions] = useState(false);
   const [showPrivacy,  setShowPrivacy]  = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDeleteAccount = async () => {
+    setDeleting(true);
+    try {
+      const { error } = await supabase.functions.invoke("delete-account");
+      if (error) throw error;
+      await supabase.auth.signOut();
+    } catch (err) {
+      alert("Erreur lors de la suppression : " + (err.message || err));
+      setDeleting(false);
+      setShowDeleteModal(false);
+    }
+  };
 
   if (showProfil) {
     return (
@@ -118,6 +182,14 @@ export default function Reglages({ onBack }) {
 
   return (
     <div style={{ fontFamily: '"Outfit", system-ui, sans-serif', paddingBottom: 80, position: "fixed", inset: 0, zIndex: 200, background: T.bg, overflowY: "auto" }}>
+      {showDeleteModal && (
+        <DeleteAccountModal
+          onCancel={() => setShowDeleteModal(false)}
+          onConfirm={handleDeleteAccount}
+          loading={deleting}
+        />
+      )}
+
       <div style={{
         background: T.nav, padding: "14px 16px", borderBottom: `1px solid ${T.border}`,
         position: "sticky", top: 0, zIndex: 50, display: "flex", alignItems: "center", gap: 12,
@@ -148,6 +220,10 @@ export default function Reglages({ onBack }) {
             <Row icon="ti-shield" label="Panel modération" onPress={() => setShowAdmin(true)}/>
           </Section>
         )}
+
+        <Section title="Données personnelles">
+          <Row icon="ti-trash" label="Supprimer mon compte" onPress={() => setShowDeleteModal(true)} danger/>
+        </Section>
       </div>
     </div>
   );
