@@ -1,13 +1,13 @@
-import { T } from "@/theme";
+﻿import { T } from "@/theme";
 
 const SECTIONS = [
   {
     title: "Responsable du traitement",
-    content: `Alexandre Péau
+    content: `Morgan Péau
 Email : contact@spearmeet.fr
 Application : SpearMeet
 
-En tant qu'éditeur de SpearMeet, Alexandre Péau est responsable du traitement de tes données personnelles au sens du Règlement (UE) 2016/679 (RGPD).`,
+En tant qu'éditeur de SpearMeet, Morgan Péau est responsable du traitement de tes données personnelles au sens du Règlement (UE) 2016/679 (RGPD).`,
   },
   {
     title: "Données collectées",
