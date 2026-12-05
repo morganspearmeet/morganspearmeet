@@ -3,10 +3,11 @@ import { useAuth } from "@/hooks/useAuth";
 import { T } from "@/theme";
 import AdminPanel from "@/pages/AdminPanel";
 import ProfilChasseur from "@/pages/ProfilChasseur";
+import MentionsLegales from "@/pages/MentionsLegales";
+import PolitiqueConfidentialite from "@/pages/PolitiqueConfidentialite";
 
 const ADMIN_ID = import.meta.env.VITE_ADMIN_ID;
 
-/* ── Section réglages générique ──────────────────────────────────── */
 function Section({ title, children }) {
   return (
     <div style={{ marginBottom: 24 }}>
@@ -37,16 +38,28 @@ function Row({ icon, label, value, onPress, danger }) {
   );
 }
 
-/* ── Page Réglages ───────────────────────────────────────────────── */
+function FullScreen({ children }) {
+  return (
+    <div style={{
+      fontFamily: '"Outfit", system-ui, sans-serif', paddingBottom: 80,
+      position: "fixed", inset: 0, zIndex: 200, background: T.bg, overflowY: "auto",
+    }}>
+      {children}
+    </div>
+  );
+}
+
 export default function Reglages({ onBack }) {
   const { user, signOut } = useAuth();
   const isAdmin = ADMIN_ID && user?.id === ADMIN_ID;
-  const [showAdmin, setShowAdmin]   = useState(false);
-  const [showProfil, setShowProfil] = useState(false);
+  const [showAdmin,    setShowAdmin]    = useState(false);
+  const [showProfil,   setShowProfil]   = useState(false);
+  const [showMentions, setShowMentions] = useState(false);
+  const [showPrivacy,  setShowPrivacy]  = useState(false);
 
   if (showProfil) {
     return (
-      <div style={{ fontFamily: '"Outfit", system-ui, sans-serif', paddingBottom: 80, position: "fixed", inset: 0, zIndex: 200, background: T.bg, overflowY: "auto" }}>
+      <FullScreen>
         <div style={{
           background: T.nav, padding: "14px 16px", borderBottom: `1px solid ${T.border}`,
           display: "flex", alignItems: "center", gap: 12,
@@ -60,14 +73,13 @@ export default function Reglages({ onBack }) {
           <span style={{ fontSize: 16, fontWeight: 700, color: T.text }}>Mon profil</span>
         </div>
         <ProfilChasseur/>
-      </div>
+      </FullScreen>
     );
   }
 
   if (showAdmin) {
     return (
-      <div style={{ fontFamily: '"Outfit", system-ui, sans-serif', paddingBottom: 80, position: "fixed", inset: 0, zIndex: 200, background: T.bg, overflowY: "auto" }}>
-        {/* Back header */}
+      <FullScreen>
         <div style={{
           background: T.nav, padding: "14px 16px", borderBottom: `1px solid ${T.border}`,
           display: "flex", alignItems: "center", gap: 12,
@@ -81,13 +93,31 @@ export default function Reglages({ onBack }) {
           <span style={{ fontSize: 16, fontWeight: 700, color: T.text }}>Modération</span>
         </div>
         <AdminPanel embedded/>
-      </div>
+      </FullScreen>
+    );
+  }
+
+  if (showMentions) {
+    return (
+      <FullScreen>
+        <MentionsLegales
+          onBack={() => setShowMentions(false)}
+          onPrivacy={() => { setShowMentions(false); setShowPrivacy(true); }}
+        />
+      </FullScreen>
+    );
+  }
+
+  if (showPrivacy) {
+    return (
+      <FullScreen>
+        <PolitiqueConfidentialite onBack={() => setShowPrivacy(false)}/>
+      </FullScreen>
     );
   }
 
   return (
     <div style={{ fontFamily: '"Outfit", system-ui, sans-serif', paddingBottom: 80, position: "fixed", inset: 0, zIndex: 200, background: T.bg, overflowY: "auto" }}>
-      {/* Header */}
       <div style={{
         background: T.nav, padding: "14px 16px", borderBottom: `1px solid ${T.border}`,
         position: "sticky", top: 0, zIndex: 50, display: "flex", alignItems: "center", gap: 12,
@@ -101,7 +131,6 @@ export default function Reglages({ onBack }) {
       </div>
 
       <div style={{ paddingTop: 20 }}>
-
         <Section title="Compte">
           <Row icon="ti-user-circle" label="Mon profil" onPress={() => setShowProfil(true)}/>
           <Row icon="ti-mail" label="Email" value={user?.email}/>
@@ -109,8 +138,8 @@ export default function Reglages({ onBack }) {
         </Section>
 
         <Section title="Application">
-          <Row icon="ti-file-text" label="Mentions légales" onPress={() => {}}/>
-          <Row icon="ti-shield-check" label="Politique de confidentialité" onPress={() => {}}/>
+          <Row icon="ti-file-text" label="Mentions légales" onPress={() => setShowMentions(true)}/>
+          <Row icon="ti-shield-check" label="Politique de confidentialité" onPress={() => setShowPrivacy(true)}/>
           <Row icon="ti-info-circle" label="Version" value="1.0.0"/>
         </Section>
 
@@ -119,7 +148,6 @@ export default function Reglages({ onBack }) {
             <Row icon="ti-shield" label="Panel modération" onPress={() => setShowAdmin(true)}/>
           </Section>
         )}
-
       </div>
     </div>
   );

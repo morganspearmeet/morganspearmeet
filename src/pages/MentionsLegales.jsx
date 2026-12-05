@@ -1,6 +1,8 @@
 import { T } from "@/theme";
 
 const SECTIONS = [
+  // NB: "Politique de confidentialité" et "Cookies" sont dans PolitiqueConfidentialite.jsx
+
   {
     title: "Mentions légales",
     content: `SpearMeet est une application éditée par un particulier (personne physique).
@@ -14,7 +16,7 @@ Directeur de publication : l'éditeur.`,
   },
   {
     title: "Conditions Générales d'Utilisation",
-    content: `En utilisant SpearMeet, tu acceptes les présentes CGU.
+    content: `En utilisant SpearMeet, tu acceptes les présentes CGU. Si tu n'acceptes pas ces conditions, cesse d'utiliser l'application.
 
 SpearMeet est une plateforme communautaire dédiée à la chasse sous-marine. Elle permet de partager des témoignages de sorties, consulter des conditions météo et marines, et accéder à des informations réglementaires.
 
@@ -22,31 +24,50 @@ Les données météo et marines affichées sont fournies à titre indicatif uniq
 
 Il t'appartient de vérifier la réglementation en vigueur dans ta zone de pratique auprès des autorités compétentes (Affaires Maritimes, OFB).
 
-SpearMeet se réserve le droit de supprimer tout contenu ou compte ne respectant pas ces conditions, sans préavis.
-
-Loi applicable : droit français.`,
+SpearMeet se réserve le droit de supprimer tout contenu ou compte ne respectant pas ces conditions, sans préavis.`,
   },
   {
-    title: "Politique de confidentialité",
-    content: `Données collectées : email, pseudonyme, région, niveau de pratique, photos de profil, témoignages de sorties, coordonnées GPS de spots (selon ta configuration de visibilité), adresse IP et logs techniques.
+    title: "Limitation de responsabilité",
+    content: `Dans toute la mesure permise par la loi applicable, SpearMeet et son éditeur ne sauraient être tenus responsables :
 
-Finalités : fonctionnement du service, modération, amélioration de l'application.
+• Des dommages directs ou indirects résultant de la pratique de la chasse sous-marine, y compris en cas d'utilisation des informations fournies par l'application (conditions météo, marines, réglementation) ;
+• De l'inexactitude, de l'interruption ou de l'indisponibilité des données affichées (météo, marées, webcams) ;
+• Des contenus publiés par les utilisateurs (témoignages, photos, coordonnées de spots) ;
+• Des pertes de données, interruptions de service ou dysfonctionnements techniques.
 
-Sous-traitants : Vercel (hébergement), Supabase (base de données et authentification). Ces prestataires disposent de leurs propres politiques de confidentialité.
+L'utilisation de SpearMeet ne dispense en aucun cas d'une évaluation personnelle et prudente des conditions réelles avant toute mise à l'eau.
 
-Durée de conservation : jusqu'à suppression de ton compte, ou 3 ans après ta dernière connexion.
-
-Tes droits (RGPD) : accès, rectification, suppression, portabilité de tes données. Pour toute demande : contact@spearmeet.fr. Tu peux également supprimer ton compte directement depuis cette page (onglet Profil → Supprimer mon compte).
-
-Réclamation : tu peux contacter la CNIL sur cnil.fr.`,
+La responsabilité de l'éditeur, si elle était retenue, serait limitée au montant éventuellement versé par l'utilisateur pour accéder au service au cours des douze mois précédant le fait générateur.`,
   },
   {
-    title: "Cookies et stockage local",
-    content: `SpearMeet utilise :
-• Des cookies de session Supabase (authentification) — strictement nécessaires, aucun consentement requis.
-• Le stockage local de ton navigateur (localStorage) pour : le cache météo hors-ligne, tes spots favoris, tes préférences d'affichage. Ces données restent sur ton appareil et ne sont pas transmises à des tiers.
+    title: "Résiliation et suspension de compte",
+    content: `Tu peux supprimer ton compte à tout moment depuis Réglages → Supprimer mon compte. Cette suppression entraîne l'effacement de tes données personnelles dans les délais prévus par notre politique de confidentialité.
 
-Aucun cookie publicitaire ni outil d'analyse tiers n'est utilisé à ce jour.`,
+SpearMeet se réserve le droit de suspendre ou supprimer tout compte, sans préavis ni indemnité, en cas de :
+• Violation des présentes CGU ;
+• Comportement portant atteinte à l'intégrité de la communauté ou à la sécurité d'autres utilisateurs ;
+• Usurpation d'identité ou fausse déclaration ;
+• Utilisation de l'application à des fins illicites.
+
+En cas de suspension que tu estimerais abusive, tu peux nous contacter à contact@spearmeet.fr.`,
+  },
+  {
+    title: "Modification des CGU",
+    content: `SpearMeet se réserve le droit de modifier les présentes CGU à tout moment, notamment pour s'adapter à l'évolution du service ou de la réglementation.
+
+Les modifications entrent en vigueur dès leur publication dans l'application. En cas de modification substantielle, tu en seras informé par une notification dans l'application ou par email.
+
+La poursuite de l'utilisation de SpearMeet après notification constitue une acceptation des nouvelles conditions. Si tu n'acceptes pas les modifications, tu peux supprimer ton compte.
+
+La version en vigueur est toujours accessible depuis Réglages → Informations légales.`,
+  },
+  {
+    title: "Droit applicable et juridiction",
+    content: `Les présentes CGU sont régies par le droit français.
+
+En cas de litige relatif à leur interprétation ou exécution, les parties s'efforceront de trouver une solution amiable. À défaut, les tribunaux compétents du ressort du domicile de l'éditeur seront seuls compétents.
+
+Conformément aux articles L.611-1 et suivants du Code de la consommation, tu peux recourir gratuitement à un médiateur de la consommation en cas de litige non résolu. Contact : contact@spearmeet.fr`,
   },
   {
     title: "Propriété intellectuelle",
@@ -66,7 +87,7 @@ SpearMeet ne peut être tenu responsable d'un accident survenu lors d'une sortie
   },
 ];
 
-export default function MentionsLegales({ onBack }) {
+export default function MentionsLegales({ onBack, onPrivacy }) {
   return (
     <div style={{ fontFamily: '"Outfit", system-ui, sans-serif', paddingBottom: 80 }}>
       {/* Header */}
@@ -85,7 +106,7 @@ export default function MentionsLegales({ onBack }) {
       <div style={{ padding: "16px 16px" }}>
         {/* Version */}
         <div style={{ fontSize: 11, color: T.muted, marginBottom: 16 }}>
-          Version 1.0 · En vigueur depuis le 1er novembre 2026
+          Version 1.1 · En vigueur depuis le 1er décembre 2026
         </div>
 
         {SECTIONS.map((s, i) => (
@@ -101,6 +122,25 @@ export default function MentionsLegales({ onBack }) {
             </div>
           </div>
         ))}
+
+        {/* Lien vers politique de confidentialité */}
+        {onPrivacy && (
+          <button onClick={onPrivacy} style={{
+            width: "100%", background: T.card, borderRadius: 14, padding: "14px 16px",
+            border: `1px solid ${T.border}`, marginBottom: 12, cursor: "pointer",
+            display: "flex", alignItems: "center", justifyContent: "space-between",
+            textAlign: "left",
+          }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <i className="ti ti-shield-lock" style={{ fontSize: 18, color: T.accent }}/>
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: T.text }}>Politique de confidentialité</div>
+                <div style={{ fontSize: 11, color: T.muted }}>RGPD · Données personnelles · Cookies</div>
+              </div>
+            </div>
+            <i className="ti ti-chevron-right" style={{ fontSize: 16, color: T.sub }}/>
+          </button>
+        )}
 
         {/* Contact */}
         <div style={{ background: T.surface, borderRadius: 14, padding: 16,
