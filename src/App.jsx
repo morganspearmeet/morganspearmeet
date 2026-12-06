@@ -1,4 +1,4 @@
-import { Component, useState, useEffect } from "react";
+﻿import { Component, useState, useEffect } from "react";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { NavProvider, useNavigation } from "@/hooks/useNavigation";
 import { useSwipeBack } from "@/hooks/useSwipeBack";
@@ -15,7 +15,7 @@ import ProfilChasseur from "@/pages/ProfilChasseur";
 import Communaute from "@/pages/Communaute";
 import MentionsLegales from "@/pages/MentionsLegales";
 import Reglages from "@/pages/Reglages";
-import { T } from "@/theme";
+import { T } from "@/theme";`nimport ComingSoon from "@/pages/ComingSoon";
 import { supabase } from "@/lib/supabase";
 
 /* ── ErrorBoundary global (empêche l'écran noir si un onglet plante) ─────── */
@@ -295,7 +295,7 @@ function AppContent() {
     return () => subscription.unsubscribe();
   }, []);
 
-  if (loading) return <Splash/>;
+  return <ComingSoon />;`n  if (loading) return <Splash/>;
   if (isRecovery) return <ResetPasswordScreen onDone={() => setIsRecovery(false)}/>;
   if (!user)   return <Auth/>;
   return (
