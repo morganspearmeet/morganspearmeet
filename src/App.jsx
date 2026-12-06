@@ -1,4 +1,4 @@
-﻿import { Component, useState, useEffect } from "react";
+import { Component, useState, useEffect } from "react";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { NavProvider, useNavigation } from "@/hooks/useNavigation";
 import { useSwipeBack } from "@/hooks/useSwipeBack";
@@ -15,10 +15,11 @@ import ProfilChasseur from "@/pages/ProfilChasseur";
 import Communaute from "@/pages/Communaute";
 import MentionsLegales from "@/pages/MentionsLegales";
 import Reglages from "@/pages/Reglages";
-import { T } from "@/theme";`nimport ComingSoon from "@/pages/ComingSoon";
+import ComingSoon from "@/pages/ComingSoon";
+import { T } from "@/theme";
 import { supabase } from "@/lib/supabase";
 
-/* ── ErrorBoundary global (empêche l'écran noir si un onglet plante) ─────── */
+/* ── ErrorBoundary global ───────────────────────────────────────────────── */
 class ErrorBoundary extends Component {
   state = { error: null };
   static getDerivedStateFromError(e) { return { error: e }; }
@@ -94,7 +95,6 @@ function ResetPasswordScreen({ onDone }) {
                 {error}
               </div>
             )}
-            {/* Champ nouveau mdp */}
             <div style={{ marginBottom: 14 }}>
               <label style={{ display: "block", fontSize: 12, color: T.sub, fontWeight: 600, marginBottom: 5, letterSpacing: 0.3 }}>
                 NOUVEAU MOT DE PASSE
@@ -112,7 +112,6 @@ function ResetPasswordScreen({ onDone }) {
                 </button>
               </div>
             </div>
-            {/* Confirmation */}
             <div style={{ marginBottom: 20 }}>
               <label style={{ display: "block", fontSize: 12, color: T.sub, fontWeight: 600, marginBottom: 5, letterSpacing: 0.3 }}>
                 CONFIRME LE MOT DE PASSE
@@ -140,7 +139,7 @@ function ResetPasswordScreen({ onDone }) {
   );
 }
 
-/* ── Tabs ────────────────────────────────────────────────────────────────── */
+/* ── Tabs ──────────────────────────────────────────────────────────────────── */
 const TABS_BASE = [
   { id: "carte",      label: "Carte",      icon: "ti-map-2"       },
   { id: "carnet",     label: "Carnet",     icon: "ti-notebook"    },
@@ -279,34 +278,7 @@ function Splash() {
 }
 
 function AppContent() {
-  const { user, loading } = useAuth();
-  const [isRecovery, setIsRecovery] = useState(false);
-  const [onboardingDone, setOnboardingDone] = useState(() => {
-    try { return !!localStorage.getItem("spearmeet_onboarding_done"); } catch { return true; }
-  });
-
-  // Détecte l'event PASSWORD_RECOVERY de Supabase (clic sur le lien de reset)
-  useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") {
-        setIsRecovery(true);
-      }
-    });
-    return () => subscription.unsubscribe();
-  }, []);
-
-  return <ComingSoon />;`n  if (loading) return <Splash/>;
-  if (isRecovery) return <ResetPasswordScreen onDone={() => setIsRecovery(false)}/>;
-  if (!user)   return <Auth/>;
-  return (
-    <div style={{ maxWidth: 520, margin: "0 auto", minHeight: "100vh", background: T.bg, position: "relative" }}>
-      <SkeletonStyles/>
-      <OfflineBanner/>
-      <CookieBanner/>
-      {!onboardingDone && <OnboardingScreen onDone={() => setOnboardingDone(true)}/>}
-      <Router/>
-    </div>
-  );
+  return <ComingSoon />;
 }
 
 export default function App() {
